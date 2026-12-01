@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the associated article and identify the repository revision used."
+type: software
+title: "Battery thermal-pressure model"
+authors:
+  - family-names: Wu
+    given-names: Yongxi
+repository-code: "https://github.com/andyyongxiwu/battery-thermal-pressure-model"
+url: "https://github.com/andyyongxiwu/battery-thermal-pressure-model"
+license: MIT
+abstract: "Unfilled input templates and historical MATLAB thermal-pressure model components associated with the referenced article. User-supplied calibration and solver inputs are required; finite-element mechanics and strain-based warning implementations are not included."
+keywords:
+  - lithium-ion battery
+  - thermal runaway
+  - MATLAB
+  - internal pressure
+preferred-citation:
+  type: article
+  title: "Numerical investigation of a strain based early warning method for lithium-ion battery thermal runaway"
+  authors:
+    - family-names: Wu
+      given-names: Yongxi
+    - family-names: Yuen
+      given-names: Anthony Chun Yin
+    - family-names: Mo
+      given-names: Chongmao
+    - family-names: Liu
+      given-names: Yanhui
+    - family-names: Huang
+      given-names: Xinyan
+    - family-names: Weng
+      given-names: Jingwen
+  journal: "Journal of Power Sources"
+  year: 2026
+  volume: "665"
+  start: "238979"
+  doi: "10.1016/j.jpowsour.2025.238979"

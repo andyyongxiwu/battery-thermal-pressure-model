@@ -1,0 +1,69 @@
+function validate_user_parameters(variant, params, run)
+%VALIDATE_USER_PARAMETERS Reject missing, nonfinite, or incompatible user inputs.
+[requiredParams, requiredRun] = user_parameters_template(variant);
+check_fields(requiredParams, params, 'params');
+check_fields(requiredRun, run, 'run');
+positive = {'R_gas','m_LIB','c_LIB','V_space','Mg_SEI','T0_init','T_amb', ...
+    'T_sp_melt','T_Al_melt','b_sp_melt','b_Al_melt'};
+for k = 1:numel(positive)
+    assert(params.(positive{k}) > 0, 'BatteryModel:InvalidInput', ...
+        'params.%s must be positive.', positive{k});
+end
+nonnegative = {'P0_init','P_amb','P_valve','A_cell','h_c','m_gas_SEI0', ...
+    'H_ele_vap','H_sp_melt','H_Al_melt','m_sp','m_Al'};
+for k = 1:numel(nonnegative)
+    assert(params.(nonnegative{k}) >= 0, 'BatteryModel:InvalidInput', ...
+        'params.%s must be nonnegative.', nonnegative{k});
+end
+assert(params.kinetics.z0 > 0 && params.heating.cutoff_K > 0 && ...
+    params.heating.power_W >= 0 && params.vent.mass_loss_g >= 0 && ...
+    params.vent.enthalpy_J_g >= 0, 'BatteryModel:InvalidInput', ...
+    'Heating, vent loss, or kinetics inputs are outside their valid ranges.');
+assert(params.eta_vent >= 0 && params.eta_vent <= 1, ...
+    'BatteryModel:InvalidInput', 'eta_vent must lie in [0,1].');
+assert(run.t_end > 0 && run.RelTol > 0 && run.RelTol < 1 && ...
+    run.AbsTol > 0 && run.MaxStep > 0, 'BatteryModel:InvalidInput', ...
+    'Solver settings must be positive, with RelTol below one.');
+assert(params.T0_init + params.C_antoine ~= 0, 'BatteryModel:InvalidInput', ...
+    'The Antoine denominator is zero at the initial temperature.');
+names = fieldnames(params.alpha0);
+for k = 1:numel(names)
+    name = names{k};
+    p = params.reaction_params.(name);
+    a = params.alpha0.(name);
+    assert(p.Z >= 0 && p.Ea >= 0 && p.T_trigger > 0 && ...
+        p.alpha_min >= 0 && p.alpha_min < p.alpha_max && p.alpha_max <= 1, ...
+        'BatteryModel:InvalidInput', 'Invalid reaction settings for %s.', name);
+    assert(a > 0 && a >= p.alpha_min && a <= p.alpha_max, ...
+        'BatteryModel:InvalidInput', 'Invalid initial fraction for %s.', name);
+    assert(params.react_mass.(name) >= 0 && params.reaction_dH.(name) >= 0, ...
+        'BatteryModel:InvalidInput', 'Mass and exothermic enthalpy must be nonnegative.');
+end
+if strcmp(variant, 'lfp')
+    assert(params.numerics.exp_min < params.numerics.exp_max && ...
+        params.numerics.alpha_epsilon > 0 && params.numerics.alpha_epsilon < 1/2, ...
+        'BatteryModel:InvalidInput', 'Invalid numerical clamp settings.');
+end
+end
+
+function check_fields(required, actual, prefix)
+assert(isstruct(actual) && isscalar(actual), 'BatteryModel:MissingInput', ...
+    '%s must be a scalar structure.', prefix);
+names = fieldnames(required);
+for k = 1:numel(names)
+    name = names{k};
+    path = [prefix '.' name];
+    assert(isfield(actual, name), 'BatteryModel:MissingInput', ...
+        'Missing required input: %s.', path);
+    if isstruct(required.(name))
+        check_fields(required.(name), actual.(name), path);
+    else
+        value = actual.(name);
+        assert(isnumeric(value) && isscalar(value) && isreal(value) && isfinite(value), ...
+            'BatteryModel:MissingInput', 'Supply a finite real scalar for %s.', path);
+    end
+end
+% Unknown fields often indicate a misspelled parameter or stale configuration.
+assert(isempty(setdiff(fieldnames(actual), names)), 'BatteryModel:InvalidInput', ...
+    'Unexpected field in %s. Compare against user_parameters_template.', prefix);
+end

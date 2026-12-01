@@ -1,0 +1,26 @@
+# Private user inputs: never commit calibrated parameters or local data.
+user_parameters.m
+my_parameters*.m
+private/
+local/
+data/
+results/
+*.mat
+*.xlsx
+*.xls
+*.csv
+*.tsv
+*.txt
+!LICENSE
+*.pdf
+*.pptx
+*.zip
+*.slx
+*.mdl
+slprj/
+*.slxc
+*.asv
+*.m~
+.DS_Store
+Thumbs.db
+__pycache__/
